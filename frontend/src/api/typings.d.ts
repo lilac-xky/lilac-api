@@ -4,6 +4,130 @@ declare namespace API {
     id?: number;
   };
 
+  type getInterfaceInfoByIdParams = {
+    /** 接口信息ID */
+    id?: number;
+  };
+
+  type InterfaceInfo = {
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 接口状态（0-关闭，1-开启） */
+    status?: number;
+    /** 请求类型 */
+    method?: string;
+    /** 创建人 */
+    userId?: number;
+    /** 创建时间 */
+    createTime?: string;
+    /** 更新时间 */
+    updateTime?: string;
+    /** 是否删除(0-未删, 1-已删) */
+    isDeleted?: number;
+  };
+
+  type InterfaceInfoAddRequest = {
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 请求类型 */
+    method?: string;
+  };
+
+  type InterfaceInfoUpdateRequest = {
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 接口状态（0-关闭，1-开启） */
+    status?: number;
+    /** 请求类型 */
+    method?: string;
+  };
+
+  type listInterfaceInfoByPageParams = {
+    /** 当前页 */
+    current?: number;
+    /** 页面大小 */
+    pageSize?: number;
+    /** 排序顺序（默认：升序） */
+    sortOrder?: string;
+    /** 排序字段 */
+    sortField?: string;
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 接口状态（0-关闭，1-开启） */
+    status?: number;
+    /** 请求类型 */
+    method?: string;
+    /** 创建人 */
+    userId?: number;
+  };
+
+  type listInterfaceInfoParams = {
+    /** 当前页 */
+    current?: number;
+    /** 页面大小 */
+    pageSize?: number;
+    /** 排序顺序（默认：升序） */
+    sortOrder?: string;
+    /** 排序字段 */
+    sortField?: string;
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 接口状态（0-关闭，1-开启） */
+    status?: number;
+    /** 请求类型 */
+    method?: string;
+    /** 创建人 */
+    userId?: number;
+  };
+
   type LoginUserVO = {
     id?: number;
     /** 用户名 */
@@ -27,6 +151,19 @@ declare namespace API {
     asc?: boolean;
   };
 
+  type PageInterfaceInfo = {
+    records?: InterfaceInfo[];
+    total?: number;
+    size?: number;
+    current?: number;
+    orders?: OrderItem[];
+    optimizeCountSql?: boolean;
+    searchCount?: boolean;
+    optimizeJoinOfCountSql?: boolean;
+    maxLimit?: number;
+    countId?: string;
+  };
+
   type PageUserVO = {
     records?: UserVO[];
     total?: number;
@@ -46,6 +183,18 @@ declare namespace API {
     data?: boolean;
   };
 
+  type ResultInterfaceInfo = {
+    code?: number;
+    msg?: string;
+    data?: InterfaceInfo;
+  };
+
+  type ResultListInterfaceInfo = {
+    code?: number;
+    msg?: string;
+    data?: InterfaceInfo[];
+  };
+
   type ResultLoginUserVO = {
     code?: number;
     msg?: string;
@@ -56,6 +205,12 @@ declare namespace API {
     code?: number;
     msg?: string;
     data?: number;
+  };
+
+  type ResultPageInterfaceInfo = {
+    code?: number;
+    msg?: string;
+    data?: PageInterfaceInfo;
   };
 
   type ResultPageUserVO = {
@@ -100,6 +255,8 @@ declare namespace API {
     pageSize?: number;
     /** 排序顺序（默认：升序） */
     sortOrder?: string;
+    /** 排序字段 */
+    sortField?: string;
     /** id */
     id?: number;
     /** 用户名 */

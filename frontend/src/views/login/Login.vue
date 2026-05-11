@@ -5,7 +5,7 @@
             <div class="login-hero" @mouseenter="stopAuto" @mouseleave="startAuto">
                 <div class="hero-brand">
                     <div class="brand-mark">L</div>
-                    lilac-blog
+                    lilac
                 </div>
 
                 <div class="hero-slider">

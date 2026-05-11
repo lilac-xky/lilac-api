@@ -3,6 +3,7 @@ import BasicLayout from '../layouts/BasicLayout.vue'
 import Home from '../views/Home.vue'
 import Login from '../views/login/Login.vue'
 import UserManagement from '../views/user/UserManagement.vue'
+import InterfaceManagement from '../views/interface/InterfaceManagement.vue'
 import { useUserStore } from '@/stores/user'
 import { currentUser } from '@/api/adminController'
 
@@ -28,6 +29,11 @@ const router = createRouter({
           path: 'user/manage',
           name: 'userManage',
           component: UserManagement,
+        },
+        {
+          path: 'interface/manage',
+          name: 'interfaceManage',
+          component: InterfaceManagement,
         },
       ],
     },

@@ -40,6 +40,7 @@ import { useRouter } from 'vue-router';
 import {
   UserOutlined,
   TeamOutlined,
+  ApiOutlined,
   SettingOutlined,
 } from '@ant-design/icons-vue';
 
@@ -66,6 +67,7 @@ const today = computed(() => {
 // 快捷操作
 const quickActions = [
   { label: '用户管理', icon: h(TeamOutlined), color: '#1890ff', onClick: () => router.push('/user/manage') },
+  { label: '接口管理', icon: h(ApiOutlined), color: '#722ed1', onClick: () => router.push('/interface/manage') },
   { label: '设置', icon: h(SettingOutlined), color: '#13c2c2', onClick: () => { } },
 ];
 </script>

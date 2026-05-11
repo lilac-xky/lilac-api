@@ -1,0 +1,182 @@
+package com.lilac.controller;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lilac.common.DeleteRequest;
+import com.lilac.constant.CommonConstant;
+import com.lilac.domain.dto.interfaceInfo.InterfaceInfoAddRequest;
+import com.lilac.domain.dto.interfaceInfo.InterfaceInfoQueryRequest;
+import com.lilac.domain.dto.interfaceInfo.InterfaceInfoUpdateRequest;
+import com.lilac.domain.entity.InterfaceInfo;
+import com.lilac.domain.entity.User;
+import com.lilac.domain.result.Result;
+import com.lilac.enums.HttpsCodeEnum;
+import com.lilac.exception.BusinessException;
+import com.lilac.service.impl.InterfaceInfoService;
+import com.lilac.service.impl.UserService;
+import jakarta.annotation.Resource;
+import org.springframework.beans.BeanUtils;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 接口信息接口
+ *
+ */
+@RestController
+@RequestMapping("/interfaceInfo")
+public class InterfaceInfoController {
+
+    @Resource
+    private InterfaceInfoService interfaceInfoService;
+    @Resource
+    private UserService userService;
+
+    /**
+     * 创建
+     *
+     * @param interfaceInfoAddRequest 接口信息添加参数
+     * @return 接口信息ID
+     */
+    @PostMapping("/add")
+    public Result<Long> addInterfaceInfo(@RequestBody InterfaceInfoAddRequest interfaceInfoAddRequest) {
+        if (interfaceInfoAddRequest == null) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        InterfaceInfo interfaceInfo = new InterfaceInfo();
+        BeanUtils.copyProperties(interfaceInfoAddRequest, interfaceInfo);
+        // 校验
+        interfaceInfoService.validInterfaceInfo(interfaceInfo, true);
+        User loginUser = userService.getLoginUser();
+        interfaceInfo.setUserId(loginUser.getId());
+        boolean result = interfaceInfoService.save(interfaceInfo);
+        if (!result) {
+            throw new BusinessException(HttpsCodeEnum.OPERATION_ERROR);
+        }
+        long newInterfaceInfoId = interfaceInfo.getId();
+        return Result.success(newInterfaceInfoId);
+    }
+
+    /**
+     * 删除
+     *
+     * @param deleteRequest 接口信息删除参数
+     * @return 删除结果
+     */
+    @PostMapping("/delete")
+    public Result<Boolean> deleteInterfaceInfo(@RequestBody DeleteRequest deleteRequest) {
+        if (deleteRequest == null || deleteRequest.getId() <= 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        User user = userService.getLoginUser();
+        long id = deleteRequest.getId();
+        // 判断是否存在
+        InterfaceInfo oldInterfaceInfo = interfaceInfoService.getById(id);
+        if (oldInterfaceInfo == null) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        // 仅本人或管理员可删除
+        if (!oldInterfaceInfo.getUserId().equals(user.getId()) && !userService.isAdmin()) {
+            throw new BusinessException(HttpsCodeEnum.UNAUTHORIZED);
+        }
+        boolean b = interfaceInfoService.removeById(id);
+        return Result.success(b);
+    }
+
+    /**
+     * 更新
+     *
+     * @param interfaceInfoUpdateRequest 更新接口信息参数
+     * @return 更新结果
+     */
+    @PostMapping("/update")
+    public Result<Boolean> updateInterfaceInfo(@RequestBody InterfaceInfoUpdateRequest interfaceInfoUpdateRequest) {
+        if (interfaceInfoUpdateRequest == null || interfaceInfoUpdateRequest.getId() <= 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        InterfaceInfo interfaceInfo = new InterfaceInfo();
+        BeanUtils.copyProperties(interfaceInfoUpdateRequest, interfaceInfo);
+        // 参数校验
+        interfaceInfoService.validInterfaceInfo(interfaceInfo, false);
+        User user = userService.getLoginUser();
+        long id = interfaceInfoUpdateRequest.getId();
+        // 判断是否存在
+        InterfaceInfo oldInterfaceInfo = interfaceInfoService.getById(id);
+        if (oldInterfaceInfo == null) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        // 仅本人或管理员可修改
+        if (!oldInterfaceInfo.getUserId().equals(user.getId()) && !userService.isAdmin()) {
+            throw new BusinessException(HttpsCodeEnum.UNAUTHORIZED);
+        }
+        boolean result = interfaceInfoService.updateById(interfaceInfo);
+        return Result.success(result);
+    }
+
+    /**
+     * 根据 id 获取
+     *
+     * @param id 接口信息ID
+     * @return 接口信息
+     */
+    @GetMapping("/get")
+    public Result<InterfaceInfo> getInterfaceInfoById(long id) {
+        if (id <= 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        InterfaceInfo interfaceInfo = interfaceInfoService.getById(id);
+        return Result.success(interfaceInfo);
+    }
+
+    /**
+     * 获取列表（仅管理员可使用）
+     *
+     * @param interfaceInfoQueryRequest 接口信息查询参数
+     * @return 列表
+     */
+    // todo 带权限校验
+    @GetMapping("/list")
+    public Result<List<InterfaceInfo>> listInterfaceInfo(InterfaceInfoQueryRequest interfaceInfoQueryRequest) {
+        InterfaceInfo interfaceInfoQuery = new InterfaceInfo();
+        if (interfaceInfoQueryRequest != null) {
+            BeanUtils.copyProperties(interfaceInfoQueryRequest, interfaceInfoQuery);
+        }
+        QueryWrapper<InterfaceInfo> queryWrapper = new QueryWrapper<>(interfaceInfoQuery);
+        List<InterfaceInfo> interfaceInfoList = interfaceInfoService.list(queryWrapper);
+        return Result.success(interfaceInfoList);
+    }
+
+    /**
+     * 分页获取列表
+     *
+     * @param interfaceInfoQueryRequest 接口信息查询参数
+     * @return 分页列表
+     */
+    @GetMapping("/list/page")
+    public Result<Page<InterfaceInfo>> listInterfaceInfoByPage(InterfaceInfoQueryRequest interfaceInfoQueryRequest) {
+        if (interfaceInfoQueryRequest == null) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        InterfaceInfo interfaceInfoQuery = new InterfaceInfo();
+        BeanUtils.copyProperties(interfaceInfoQueryRequest, interfaceInfoQuery);
+        long current = interfaceInfoQueryRequest.getCurrent();
+        long size = interfaceInfoQueryRequest.getPageSize();
+        String sortField = interfaceInfoQueryRequest.getSortField();
+        String sortOrder = interfaceInfoQueryRequest.getSortOrder();
+        String description = interfaceInfoQuery.getDescription();
+        // description 需支持模糊搜索
+        interfaceInfoQuery.setDescription(null);
+        // 限制爬虫
+        if (size > 50) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        QueryWrapper<InterfaceInfo> queryWrapper = new QueryWrapper<>(interfaceInfoQuery);
+        queryWrapper.like(StringUtils.isNotBlank(description), "description", description);
+        queryWrapper.orderBy(StringUtils.isNotBlank(sortField), sortOrder.equals(CommonConstant.SORT_ORDER_ASC), sortField);
+        Page<InterfaceInfo> interfaceInfoPage = interfaceInfoService.page(new Page<>(current, size), queryWrapper);
+        return Result.success(interfaceInfoPage);
+    }
+
+}
