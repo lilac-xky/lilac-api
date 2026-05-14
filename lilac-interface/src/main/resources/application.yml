@@ -1,0 +1,10 @@
+server:
+  port: 9091
+  servlet:
+    context-path: /api
+
+lilac:
+  client:
+    access-key: lilac
+    secret-key: lilac
+    endpoint: http://localhost:9091/api
