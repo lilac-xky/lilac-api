@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/admin")
-@SaAdminAuth
 public class AdminController {
 
     @Resource

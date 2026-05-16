@@ -91,6 +91,36 @@ export async function listInterfaceInfoByPage(
   });
 }
 
+/** 下线接口 POST /api/interfaceInfo/offline */
+export async function offlineInterfaceInfo(
+  body: API.IdRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResultBoolean>("/api/interfaceInfo/offline", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+/** 上线接口 POST /api/interfaceInfo/online */
+export async function onlineInterfaceInfo(
+  body: API.IdRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResultBoolean>("/api/interfaceInfo/online", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
 /** 更新 POST /api/interfaceInfo/update */
 export async function updateInterfaceInfo(
   body: API.InterfaceInfoUpdateRequest,

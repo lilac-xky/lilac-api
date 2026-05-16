@@ -9,6 +9,11 @@ declare namespace API {
     id?: number;
   };
 
+  type IdRequest = {
+    /** id */
+    id?: number;
+  };
+
   type InterfaceInfo = {
     /** 主键 */
     id?: number;

@@ -28,3 +28,9 @@ sa-token:
   is-concurrent: true
   is-share: false
   token-style: uuid
+
+lilac:
+  client:
+    access-key: lilac
+    secret-key: lilac
+    endpoint: http://localhost:9091/api

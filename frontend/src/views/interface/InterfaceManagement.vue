@@ -22,8 +22,8 @@
         </a-form-item>
         <a-form-item label="状态">
           <a-select v-model:value="queryForm.status" placeholder="全部" allow-clear style="width: 100px">
-            <a-select-option :value="1">开启</a-select-option>
-            <a-select-option :value="0">关闭</a-select-option>
+            <a-select-option :value="1">上线</a-select-option>
+            <a-select-option :value="0">下线</a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item>
@@ -66,8 +66,8 @@
 
           <!-- 状态列 -->
           <template v-else-if="column.key === 'status'">
-            <a-switch :checked="record.status === 1" :loading="statusLoadingId === record.id" checked-children="开启"
-              un-checked-children="关闭" @change="(val: boolean) => handleStatusChange(record, val)" />
+            <a-switch :checked="record.status === 1" :loading="statusLoadingId === record.id" checked-children="上线"
+              un-checked-children="下线" @change="(val: boolean) => handleStatusChange(record, val)" />
           </template>
 
           <!-- 创建时间列 -->
@@ -154,8 +154,8 @@
           <div class="form-section-label">状态设置</div>
           <a-form-item label="接口状态" name="status" style="margin-bottom: 0">
             <a-radio-group v-model:value="editForm.status">
-              <a-radio :value="1">开启</a-radio>
-              <a-radio :value="0">关闭</a-radio>
+              <a-radio :value="1">上线</a-radio>
+              <a-radio :value="0">下线</a-radio>
             </a-radio-group>
           </a-form-item>
         </div>
@@ -181,6 +181,8 @@ import {
   addInterfaceInfo,
   updateInterfaceInfo,
   deleteInterfaceInfo,
+  onlineInterfaceInfo,
+  offlineInterfaceInfo,
 } from '@/api/interfaceInfoController';
 
 // ---------- 查询 ----------
@@ -259,12 +261,13 @@ const statusLoadingId = ref<number | undefined>(undefined);
 
 async function handleStatusChange(record: API.InterfaceInfo, val: boolean) {
   statusLoadingId.value = record.id as number;
-  const newStatus = val ? 1 : 0;
   try {
-    const res = await updateInterfaceInfo({ id: record.id as number, status: newStatus });
+    const res = val
+      ? await onlineInterfaceInfo({ id: record.id as number })
+      : await offlineInterfaceInfo({ id: record.id as number });
     if (res.data?.data) {
-      record.status = newStatus;
-      message.success(val ? '已开启' : '已关闭');
+      record.status = val ? 1 : 0;
+      message.success(val ? '已上线' : '已下线');
     }
   } finally {
     statusLoadingId.value = undefined;

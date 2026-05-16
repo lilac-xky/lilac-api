@@ -1,9 +1,12 @@
 package com.lilac.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lilac.client.LilacApiClient;
 import com.lilac.common.DeleteRequest;
+import com.lilac.common.IdRequest;
 import com.lilac.constant.CommonConstant;
 import com.lilac.domain.dto.interfaceInfo.InterfaceInfoAddRequest;
 import com.lilac.domain.dto.interfaceInfo.InterfaceInfoQueryRequest;
@@ -12,13 +15,16 @@ import com.lilac.domain.entity.InterfaceInfo;
 import com.lilac.domain.entity.User;
 import com.lilac.domain.result.Result;
 import com.lilac.enums.HttpsCodeEnum;
+import com.lilac.enums.InterfaceInfoStatusEnum;
 import com.lilac.exception.BusinessException;
+import com.lilac.manager.auth.anotation.SaAdminAuth;
 import com.lilac.service.impl.InterfaceInfoService;
 import com.lilac.service.impl.UserService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.UnsupportedEncodingException;
 import java.util.List;
 
 /**
@@ -33,6 +39,8 @@ public class InterfaceInfoController {
     private InterfaceInfoService interfaceInfoService;
     @Resource
     private UserService userService;
+    @Resource
+    private LilacApiClient lilacApiClient;
 
     /**
      * 创建
@@ -138,6 +146,7 @@ public class InterfaceInfoController {
      */
     // todo 带权限校验
     @GetMapping("/list")
+    @SaAdminAuth
     public Result<List<InterfaceInfo>> listInterfaceInfo(InterfaceInfoQueryRequest interfaceInfoQueryRequest) {
         InterfaceInfo interfaceInfoQuery = new InterfaceInfo();
         if (interfaceInfoQueryRequest != null) {
@@ -177,6 +186,67 @@ public class InterfaceInfoController {
         queryWrapper.orderBy(StringUtils.isNotBlank(sortField), sortOrder.equals(CommonConstant.SORT_ORDER_ASC), sortField);
         Page<InterfaceInfo> interfaceInfoPage = interfaceInfoService.page(new Page<>(current, size), queryWrapper);
         return Result.success(interfaceInfoPage);
+    }
+
+    /**
+     * 上线接口
+     *
+     * @param idRequest 接口信息ID
+     * @return 上线结果
+     */
+    @PostMapping("/online")
+    @SaAdminAuth
+    public Result<Boolean> onlineInterfaceInfo(@RequestBody IdRequest idRequest) throws UnsupportedEncodingException {
+        if (idRequest == null || idRequest.getId() < 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        // 判断接口是否存在
+        long id = idRequest.getId();
+        InterfaceInfo oldInterfaceInfo = interfaceInfoService.getById(id);
+        if (oldInterfaceInfo == null) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        // 判断接口是否能使用
+        // TODO 根据测试地址来调用
+        // 这里我先用固定的方法进行测试，后面来改
+        com.lilac.model.User user = new com.lilac.model.User();
+        user.setUsername("MARS");
+        String name = lilacApiClient.getUserNameByPost(user);
+        if (StrUtil.isBlank(name)) {
+            throw new BusinessException(HttpsCodeEnum.SYSTEM_ERROR, "接口验证失败");
+        }
+        // 更新数据库
+        InterfaceInfo interfaceInfo = new InterfaceInfo();
+        interfaceInfo.setId(id);
+        interfaceInfo.setStatus(InterfaceInfoStatusEnum.ONLINE.getValue());
+        boolean isSuccessful = interfaceInfoService.updateById(interfaceInfo);
+        return Result.success(isSuccessful);
+    }
+
+    /**
+     * 下线接口
+     *
+     * @param idRequest 接口信息ID
+     * @return 下线结果
+     */
+    @PostMapping("/offline")
+    @SaAdminAuth
+    public Result<Boolean> offlineInterfaceInfo(@RequestBody IdRequest idRequest) {
+        if (idRequest == null || idRequest.getId() < 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        // 判断接口是否存在
+        long id = idRequest.getId();
+        InterfaceInfo oldInterfaceInfo = interfaceInfoService.getById(id);
+        if (oldInterfaceInfo == null) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        // 更新数据库
+        InterfaceInfo interfaceInfo = new InterfaceInfo();
+        interfaceInfo.setId(id);
+        interfaceInfo.setStatus(InterfaceInfoStatusEnum.OFFLINE.getValue());
+        boolean isSuccessful = interfaceInfoService.updateById(interfaceInfo);
+        return Result.success(isSuccessful);
     }
 
 }
