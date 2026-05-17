@@ -37,6 +37,8 @@ public class SaTokenConfigure implements WebMvcConfigurer{
                     .notMatch("file/upload")
                     .check(r -> StpKit.USER.checkLogin());
         })).addPathPatterns("/**");
+
+        // todo SDK 调用签名校验拦截器：仅作用于 /sdk/**
     }
 
     @PostConstruct

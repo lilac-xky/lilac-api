@@ -14,6 +14,7 @@ import com.lilac.domain.dto.interfaceInfo.InterfaceInfoUpdateRequest;
 import com.lilac.domain.entity.InterfaceInfo;
 import com.lilac.domain.entity.User;
 import com.lilac.domain.result.Result;
+import com.lilac.domain.vo.InterfaceMarketVO;
 import com.lilac.enums.HttpsCodeEnum;
 import com.lilac.enums.InterfaceInfoStatusEnum;
 import com.lilac.exception.BusinessException;
@@ -144,7 +145,6 @@ public class InterfaceInfoController {
      * @param interfaceInfoQueryRequest 接口信息查询参数
      * @return 列表
      */
-    // todo 带权限校验
     @GetMapping("/list")
     @SaAdminAuth
     public Result<List<InterfaceInfo>> listInterfaceInfo(InterfaceInfoQueryRequest interfaceInfoQueryRequest) {
@@ -186,6 +186,60 @@ public class InterfaceInfoController {
         queryWrapper.orderBy(StringUtils.isNotBlank(sortField), sortOrder.equals(CommonConstant.SORT_ORDER_ASC), sortField);
         Page<InterfaceInfo> interfaceInfoPage = interfaceInfoService.page(new Page<>(current, size), queryWrapper);
         return Result.success(interfaceInfoPage);
+    }
+
+    /**
+     * 接口市场分页列表
+     *
+     * @param interfaceInfoQueryRequest 接口信息查询参数，仅 current/pageSize/name 生效
+     * @return 已上线接口的基本字段分页结果
+     */
+    @PostMapping("/marketList")
+    public Result<Page<InterfaceMarketVO>> marketList(@RequestBody InterfaceInfoQueryRequest interfaceInfoQueryRequest) {
+        if (interfaceInfoQueryRequest == null) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        long current = interfaceInfoQueryRequest.getCurrent();
+        long size = interfaceInfoQueryRequest.getPageSize();
+        if (size > 50) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        String name = interfaceInfoQueryRequest.getName();
+
+        QueryWrapper<InterfaceInfo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", InterfaceInfoStatusEnum.ONLINE.getValue());
+        queryWrapper.like(StringUtils.isNotBlank(name), "name", name);
+        queryWrapper.orderByDesc("updateTime");
+        Page<InterfaceInfo> page = interfaceInfoService.page(new Page<>(current, size), queryWrapper);
+
+        Page<InterfaceMarketVO> result = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        List<InterfaceMarketVO> voList = page.getRecords().stream().map(info -> {
+            InterfaceMarketVO vo = new InterfaceMarketVO();
+            BeanUtils.copyProperties(info, vo);
+            return vo;
+        }).toList();
+        result.setRecords(voList);
+        return Result.success(result);
+    }
+
+    /**
+     * 根据 id 获取接口市场详情
+     *
+     * @param id 接口信息ID
+     * @return 已上线接口的基本字段
+     */
+    @GetMapping("/market/get")
+    public Result<InterfaceMarketVO> getMarketDetail(long id) {
+        if (id <= 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        InterfaceInfo info = interfaceInfoService.getById(id);
+        if (info == null || info.getStatus() == null || info.getStatus() != InterfaceInfoStatusEnum.ONLINE.getValue()) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        InterfaceMarketVO vo = new InterfaceMarketVO();
+        BeanUtils.copyProperties(info, vo);
+        return Result.success(vo);
     }
 
     /**

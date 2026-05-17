@@ -9,12 +9,14 @@ const request = axios.create({
     withCredentials: true,
 });
 
-// 请求拦截器：注入 admin-token
+// 请求拦截器：根据当前登录身份注入 admin-token 或 user-token
 request.interceptors.request.use(
     (config) => {
-        const token = useUserStore().loginUser?.token;
+        const loginUser = useUserStore().loginUser;
+        const token = loginUser?.token;
         if (token) {
-            config.headers.set('admin-token', token);
+            const headerName = loginUser?.loginType === 'user' ? 'user-token' : 'admin-token';
+            config.headers.set(headerName, token);
         }
         return config;
     },

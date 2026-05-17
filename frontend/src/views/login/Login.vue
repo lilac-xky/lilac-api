@@ -41,8 +41,13 @@
                 <div class="login-form">
                     <div class="form-head">
                         <h3>欢迎回来</h3>
-                        <p class="sub">请输入管理员账号密码进入后台</p>
+                        <p class="sub">{{ activeTab === 'admin' ? '管理员登录入口' : '开发者门户 · 调用接口与管理密钥' }}</p>
                     </div>
+
+                    <a-tabs v-model:activeKey="activeTab" centered class="login-tabs">
+                        <a-tab-pane key="user" tab="开发者登录" />
+                        <a-tab-pane key="admin" tab="管理员登录" />
+                    </a-tabs>
 
                     <a-form :model="formState" :rules="rules" layout="vertical" @finish="handleLogin">
                         <a-form-item label="账号" name="account">
@@ -75,7 +80,14 @@
                         </a-form-item>
                     </a-form>
 
-                    <div class="login-foot">仅限管理员访问 · 首次使用请联系站长</div>
+                    <div class="login-foot">
+                        <template v-if="activeTab === 'user'">
+                            还没有账号？<router-link to="/register" class="link-register">立即注册</router-link>
+                        </template>
+                        <template v-else>
+                            仅限管理员访问 · 首次使用请联系站长
+                        </template>
+                    </div>
                 </div>
             </div>
         </div>
@@ -88,7 +100,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue';
 import type { Rule } from 'ant-design-vue/es/form';
-import { login } from '@/api/adminController';
+import { login as adminLogin } from '@/api/adminController';
+import { login as userLogin } from '@/api/userController';
 import { useUserStore } from '@/stores/user';
 
 const router = useRouter();
@@ -96,6 +109,7 @@ const route = useRoute();
 const userStore = useUserStore();
 const loading = ref(false);
 const remember = ref(true);
+const activeTab = ref<'admin' | 'user'>('user');
 
 // 登录表单状态
 const formState = reactive<API.UserLoginRequest>({
@@ -115,16 +129,20 @@ const rules: Record<string, Rule[]> = {
     ],
 };
 
-// 登录逻辑
+// 登录逻辑：根据 Tab 调用不同后端端点
 async function handleLogin() {
     loading.value = true;
     try {
-        const res = await login(formState);
+        const res = activeTab.value === 'admin'
+            ? await adminLogin(formState)
+            : await userLogin(formState);
         if (res.data?.data) {
-            userStore.setLoginUser(res.data.data);
+            userStore.setLoginUser(res.data.data, activeTab.value);
             message.success('登录成功');
             const redirect = route.query.redirect;
-            router.replace(typeof redirect === 'string' ? redirect : '/');
+            // 不同身份的默认落地页：admin → 后台首页；user → 接口市场
+            const fallback = activeTab.value === 'admin' ? '/' : '/market';
+            router.replace(typeof redirect === 'string' ? redirect : fallback);
         }
     } catch (err) {
         // 错误提示已由请求拦截器统一处理
@@ -479,6 +497,23 @@ onUnmounted(stopAuto);
     text-align: center;
     font-size: 12px;
     color: var(--text-muted);
+}
+
+.link-register {
+    color: var(--primary-hover);
+    font-weight: 500;
+}
+
+.link-register:hover {
+    color: var(--primary);
+}
+
+.login-tabs {
+    margin-bottom: 12px;
+}
+
+.login-tabs :deep(.ant-tabs-nav::before) {
+    border-bottom-color: var(--border-soft);
 }
 
 :deep(.ant-form-item-label > label) {

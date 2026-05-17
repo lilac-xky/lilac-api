@@ -50,7 +50,8 @@ import {
     SettingOutlined,
     LogoutOutlined,
 } from '@ant-design/icons-vue';
-import { logout } from '@/api/adminController';
+import { logout as adminLogout } from '@/api/adminController';
+import { logout as userLogout } from '@/api/userController';
 import { useUserStore } from '@/stores/user';
 
 const route = useRoute();
@@ -68,10 +69,19 @@ function getAvatarSrc(url?: string | null): string | undefined {
 const titleMap: Record<string, { title: string; subtitle: string }> = {
     '/': { title: '仪表盘', subtitle: '欢迎回到后台管理系统' },
     '/user/manage': { title: '用户管理', subtitle: '管理所有用户' },
+    '/interface/manage': { title: '接口管理', subtitle: '维护平台开放接口' },
+    '/market': { title: '接口市场', subtitle: '浏览平台开放接口' },
+    '/user/apikey': { title: '我的密钥', subtitle: '管理 SDK 调用密钥' },
 };
 
-const pageTitle = computed(() => titleMap[route.path]?.title ?? '仪表盘');
-const pageSubtitle = computed(() => titleMap[route.path]?.subtitle ?? '');
+function lookupTitle(path: string) {
+    if (titleMap[path]) return titleMap[path];
+    if (path.startsWith('/market/')) return { title: '接口详情', subtitle: '查看接口元数据' };
+    return { title: '仪表盘', subtitle: '' };
+}
+
+const pageTitle = computed(() => lookupTitle(route.path).title);
+const pageSubtitle = computed(() => lookupTitle(route.path).subtitle);
 
 // 处理菜单点击事件
 async function handleMenuClick({ key }: { key: string }) {
@@ -81,8 +91,13 @@ async function handleMenuClick({ key }: { key: string }) {
             okText: '退出',
             cancelText: '取消',
             onOk: async () => {
+                const isUser = userStore.loginType === 'user';
                 try {
-                    await logout({ silentError: true });
+                    if (isUser) {
+                        await userLogout({ silentError: true });
+                    } else {
+                        await adminLogout({ silentError: true });
+                    }
                 } catch {
                     // ignore, still clear local state
                 } finally {

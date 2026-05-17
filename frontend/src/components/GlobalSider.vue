@@ -10,17 +10,21 @@
 </template>
 
 <script setup lang="ts">
-import { h, ref, watch } from 'vue';
+import { computed, h, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
     HomeOutlined,
     AppstoreOutlined,
     TeamOutlined,
     ApiOutlined,
+    ShopOutlined,
+    KeyOutlined,
 } from '@ant-design/icons-vue';
+import { useUserStore } from '@/stores/user';
 
 const route = useRoute();
 const router = useRouter();
+const userStore = useUserStore();
 
 const selectedKeys = ref<string[]>([route.path]);
 const openKeys = ref<string[]>(['/system']);
@@ -28,7 +32,12 @@ const openKeys = ref<string[]>(['/system']);
 watch(
     () => route.path,
     (path) => {
-        selectedKeys.value = [path];
+        // 详情页选中市场菜单
+        if (path.startsWith('/market')) {
+            selectedKeys.value = ['/market'];
+        } else {
+            selectedKeys.value = [path];
+        }
     }
 );
 
@@ -39,8 +48,7 @@ const handleMenuClick = ({ key }: { key: string }) => {
     }
 };
 
-// 固定菜单项
-const fixedMenuItems = [
+const adminMenu = [
     {
         key: '/',
         icon: () => h(HomeOutlined),
@@ -51,19 +59,19 @@ const fixedMenuItems = [
         icon: () => h(AppstoreOutlined),
         label: '系统管理',
         children: [
-            {
-                key: '/user/manage',
-                icon: () => h(TeamOutlined),
-                label: '用户管理',
-            },
-            {
-                key: '/interface/manage',
-                icon: () => h(ApiOutlined),
-                label: '接口管理',
-            },
-        ]
+            { key: '/user/manage', icon: () => h(TeamOutlined), label: '用户管理' },
+            { key: '/interface/manage', icon: () => h(ApiOutlined), label: '接口管理' },
+            { key: '/market', icon: () => h(ShopOutlined), label: '接口市场' },
+        ],
     },
 ];
+
+const userMenu = [
+    { key: '/market', icon: () => h(ShopOutlined), label: '接口市场' },
+    { key: '/user/apikey', icon: () => h(KeyOutlined), label: '我的密钥' },
+];
+
+const fixedMenuItems = computed(() => userStore.loginType === 'user' ? userMenu : adminMenu);
 </script>
 
 <style scoped>

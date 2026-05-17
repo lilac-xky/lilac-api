@@ -91,6 +91,39 @@ export async function listInterfaceInfoByPage(
   });
 }
 
+/** 根据 id 获取接口市场详情 GET /api/interfaceInfo/market/get */
+export async function getMarketDetail(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.getMarketDetailParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResultInterfaceMarketVO>("/api/interfaceInfo/market/get", {
+    method: "GET",
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+/** 接口市场分页列表 POST /api/interfaceInfo/marketList */
+export async function marketList(
+  body: API.InterfaceInfoQueryRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResultPageInterfaceMarketVO>(
+    "/api/interfaceInfo/marketList",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** 下线接口 POST /api/interfaceInfo/offline */
 export async function offlineInterfaceInfo(
   body: API.IdRequest,

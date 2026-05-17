@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const STORAGE_KEY = 'lilac-blog-admin';
 
@@ -17,9 +17,10 @@ function readStorage(): API.LoginUserVO | null {
 export const useUserStore = defineStore('user', () => {
   const loginUser = ref<API.LoginUserVO | null>(readStorage());
 
-  function setLoginUser(user: API.LoginUserVO) {
-    loginUser.value = user;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+  function setLoginUser(user: API.LoginUserVO, loginType: 'admin' | 'user') {
+    const merged = { ...user, loginType } as API.LoginUserVO;
+    loginUser.value = merged;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
   }
 
   function clearLoginUser() {
@@ -27,5 +28,9 @@ export const useUserStore = defineStore('user', () => {
     localStorage.removeItem(STORAGE_KEY);
   }
 
-  return { loginUser, setLoginUser, clearLoginUser };
+  const loginType = computed<'admin' | 'user' | null>(
+    () => loginUser.value?.loginType ?? null,
+  );
+
+  return { loginUser, loginType, setLoginUser, clearLoginUser };
 });

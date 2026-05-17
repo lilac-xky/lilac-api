@@ -5,8 +5,10 @@
 import * as userController from "./userController";
 import * as adminController from "./adminController";
 import * as interfaceInfoController from "./interfaceInfoController";
+import * as apiKeyController from "./apiKeyController";
 export default {
   userController,
   adminController,
   interfaceInfoController,
+  apiKeyController,
 };

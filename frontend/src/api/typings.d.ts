@@ -1,10 +1,28 @@
 declare namespace API {
+  type ApiKeyVO = {
+    /** 主键 */
+    id?: number;
+    /** 调用方公钥 */
+    accessKey?: string;
+    /** 调用方私钥，列表场景下已脱敏，仅生成时返回明文 */
+    secreKey?: string;
+    /** 创建时间 */
+    createTime?: string;
+    /** 更新时间 */
+    updateTime?: string;
+  };
+
   type DeleteRequest = {
     /** id */
     id?: number;
   };
 
   type getInterfaceInfoByIdParams = {
+    /** 接口信息ID */
+    id?: number;
+  };
+
+  type getMarketDetailParams = {
     /** 接口信息ID */
     id?: number;
   };
@@ -56,6 +74,35 @@ declare namespace API {
     method?: string;
   };
 
+  type InterfaceInfoQueryRequest = {
+    /** 当前页 */
+    current?: number;
+    /** 页面大小 */
+    pageSize?: number;
+    /** 排序顺序（默认：升序） */
+    sortOrder?: string;
+    /** 排序字段 */
+    sortField?: string;
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+    /** 接口状态（0-关闭，1-开启） */
+    status?: number;
+    /** 请求类型 */
+    method?: string;
+    /** 创建人 */
+    userId?: number;
+  };
+
   type InterfaceInfoUpdateRequest = {
     /** 主键 */
     id?: number;
@@ -71,6 +118,19 @@ declare namespace API {
     responseHeader?: string;
     /** 接口状态（0-关闭，1-开启） */
     status?: number;
+    /** 请求类型 */
+    method?: string;
+  };
+
+  type InterfaceMarketVO = {
+    /** 主键 */
+    id?: number;
+    /** 名称 */
+    name?: string;
+    /** 描述 */
+    description?: string;
+    /** 接口地址 */
+    url?: string;
     /** 请求类型 */
     method?: string;
   };
@@ -169,6 +229,19 @@ declare namespace API {
     countId?: string;
   };
 
+  type PageInterfaceMarketVO = {
+    records?: InterfaceMarketVO[];
+    total?: number;
+    size?: number;
+    current?: number;
+    orders?: OrderItem[];
+    optimizeCountSql?: boolean;
+    searchCount?: boolean;
+    optimizeJoinOfCountSql?: boolean;
+    maxLimit?: number;
+    countId?: string;
+  };
+
   type PageUserVO = {
     records?: UserVO[];
     total?: number;
@@ -182,6 +255,12 @@ declare namespace API {
     countId?: string;
   };
 
+  type ResultApiKeyVO = {
+    code?: number;
+    msg?: string;
+    data?: ApiKeyVO;
+  };
+
   type ResultBoolean = {
     code?: number;
     msg?: string;
@@ -192,6 +271,18 @@ declare namespace API {
     code?: number;
     msg?: string;
     data?: InterfaceInfo;
+  };
+
+  type ResultInterfaceMarketVO = {
+    code?: number;
+    msg?: string;
+    data?: InterfaceMarketVO;
+  };
+
+  type ResultListApiKeyVO = {
+    code?: number;
+    msg?: string;
+    data?: ApiKeyVO[];
   };
 
   type ResultListInterfaceInfo = {
@@ -216,6 +307,12 @@ declare namespace API {
     code?: number;
     msg?: string;
     data?: PageInterfaceInfo;
+  };
+
+  type ResultPageInterfaceMarketVO = {
+    code?: number;
+    msg?: string;
+    data?: PageInterfaceMarketVO;
   };
 
   type ResultPageUserVO = {
