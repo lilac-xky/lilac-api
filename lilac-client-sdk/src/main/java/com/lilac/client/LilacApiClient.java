@@ -7,6 +7,7 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.lilac.model.User;
 import com.lilac.utils.SignUtil;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.io.UnsupportedEncodingException;
@@ -19,6 +20,7 @@ import java.util.Map;
  * api调用
  */
 @Data
+@AllArgsConstructor
 public class LilacApiClient {
 
     private final String accessKey;

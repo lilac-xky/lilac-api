@@ -72,12 +72,19 @@
 
           <!-- 创建时间列 -->
           <template v-else-if="column.key === 'createTime'">
-            {{ record.createTime ? record.createTime.replace('T', ' ').split('.')[0] : '-' }}
+            {{ formatTime(record.createTime) }}
           </template>
 
           <!-- 操作列 -->
           <template v-else-if="column.key === 'action'">
             <a-space>
+              <a-button type="link" size="small" class="action-view" @click="openDetailDrawer(record)">
+                <template #icon>
+                  <EyeOutlined />
+                </template>
+                详情
+              </a-button>
+              <a-divider type="vertical" />
               <a-button type="link" size="small" class="action-edit" @click="openEditModal(record)">
                 <template #icon>
                   <EditOutlined />
@@ -136,6 +143,16 @@
 
         <a-divider class="edit-divider" />
 
+        <!-- 请求参数 -->
+        <div class="form-section">
+          <div class="form-section-label">请求参数</div>
+          <a-form-item label="请求参数" name="requestParams" style="margin-bottom: 0">
+            <a-textarea v-model:value="editForm.requestParams" placeholder="JSON 格式" :rows="3" allow-clear />
+          </a-form-item>
+        </div>
+
+        <a-divider class="edit-divider" />
+
         <!-- 请求/响应头 -->
         <div class="form-section">
           <div class="form-section-label">请求与响应头</div>
@@ -162,6 +179,63 @@
 
       </a-form>
     </a-modal>
+
+    <!-- 详情抽屉 -->
+    <a-drawer v-model:open="detailVisible" title="接口详情" placement="right" :width="640" class="detail-drawer">
+      <template v-if="detailRecord">
+        <!-- 头部信息 -->
+        <div class="detail-head">
+          <a-tag :color="getMethodColor(detailRecord.method)" class="method-tag detail-method">
+            {{ detailRecord.method }}
+          </a-tag>
+          <span class="detail-name">{{ detailRecord.name }}</span>
+          <a-tag :color="detailRecord.status === 1 ? 'green' : 'default'" class="detail-status-tag">
+            {{ detailRecord.status === 1 ? '已上线' : '已下线' }}
+          </a-tag>
+        </div>
+        <div class="detail-url">{{ detailRecord.url || '-' }}</div>
+
+        <!-- 基本信息 -->
+        <div class="detail-section">
+          <div class="detail-section-label">基本信息</div>
+          <a-descriptions :column="2" size="small" bordered>
+            <a-descriptions-item label="接口 ID">{{ detailRecord.id }}</a-descriptions-item>
+            <a-descriptions-item label="请求方式">{{ detailRecord.method || '-' }}</a-descriptions-item>
+            <a-descriptions-item label="创建人">{{ detailRecord.userId ?? '-' }}</a-descriptions-item>
+            <a-descriptions-item label="状态">
+              {{ detailRecord.status === 1 ? '上线' : '下线' }}
+            </a-descriptions-item>
+            <a-descriptions-item label="创建时间" :span="2">
+              {{ formatTime(detailRecord.createTime) }}
+            </a-descriptions-item>
+            <a-descriptions-item label="更新时间" :span="2">
+              {{ formatTime(detailRecord.updateTime) }}
+            </a-descriptions-item>
+            <a-descriptions-item label="接口描述" :span="2">
+              {{ detailRecord.description || '暂无描述' }}
+            </a-descriptions-item>
+          </a-descriptions>
+        </div>
+
+        <!-- 请求参数 -->
+        <div class="detail-section">
+          <div class="detail-section-label">请求参数</div>
+          <pre class="code-block">{{ formatJson(detailRecord.requestParams) }}</pre>
+        </div>
+
+        <!-- 请求头 -->
+        <div class="detail-section">
+          <div class="detail-section-label">请求头</div>
+          <pre class="code-block">{{ formatJson(detailRecord.requestHeader) }}</pre>
+        </div>
+
+        <!-- 响应头 -->
+        <div class="detail-section">
+          <div class="detail-section-label">响应头</div>
+          <pre class="code-block">{{ formatJson(detailRecord.responseHeader) }}</pre>
+        </div>
+      </template>
+    </a-drawer>
   </div>
 </template>
 
@@ -175,6 +249,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   PlusOutlined,
+  EyeOutlined,
 } from '@ant-design/icons-vue';
 import {
   listInterfaceInfoByPage,
@@ -216,6 +291,14 @@ async function fetchInterfaces() {
   } finally {
     loading.value = false;
   }
+}
+
+function formatTime(t?: string) {
+  if (!t) return '-';
+  const d = new Date(t);
+  if (Number.isNaN(d.getTime())) return t;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 function handleSearch() {
@@ -295,6 +378,24 @@ function confirmDelete(record: API.InterfaceInfo) {
   });
 }
 
+// ---------- 详情 ----------
+const detailVisible = ref(false);
+const detailRecord = ref<API.InterfaceInfo | null>(null);
+
+function openDetailDrawer(record: API.InterfaceInfo) {
+  detailRecord.value = record;
+  detailVisible.value = true;
+}
+
+function formatJson(raw?: string): string {
+  if (!raw || !String(raw).trim()) return '暂无';
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
+
 // ---------- 新增/编辑 ----------
 const editVisible = ref(false);
 const editLoading = ref(false);
@@ -304,6 +405,7 @@ const editForm = reactive<API.InterfaceInfoUpdateRequest & API.InterfaceInfoAddR
   name: undefined,
   description: undefined,
   url: undefined,
+  requestParams: undefined,
   requestHeader: undefined,
   responseHeader: undefined,
   method: undefined,
@@ -322,6 +424,7 @@ function openAddModal() {
     name: undefined,
     description: undefined,
     url: undefined,
+    requestParams: undefined,
     requestHeader: undefined,
     responseHeader: undefined,
     method: undefined,
@@ -337,6 +440,7 @@ function openEditModal(record: API.InterfaceInfo) {
     name: record.name,
     description: record.description,
     url: record.url,
+    requestParams: record.requestParams,
     requestHeader: record.requestHeader,
     responseHeader: record.responseHeader,
     method: record.method,
@@ -360,6 +464,7 @@ async function handleEditOk() {
         name: editForm.name,
         description: editForm.description,
         url: editForm.url,
+        requestParams: editForm.requestParams,
         requestHeader: editForm.requestHeader,
         responseHeader: editForm.responseHeader,
         method: editForm.method,
@@ -397,7 +502,7 @@ const columns = computed(() => [
     sortOrder: sortCreateOrder.value,
     sortDirections: ['descend', 'ascend'] as const,
   },
-  { title: '操作', key: 'action', width: 130, align: 'center' as const, fixed: 'right' as const },
+  { title: '操作', key: 'action', width: 200, align: 'center' as const, fixed: 'right' as const },
 ]);
 
 onMounted(fetchInterfaces);
@@ -504,6 +609,78 @@ onMounted(fetchInterfaces);
 
 .action-edit:hover {
   color: var(--primary-hover) !important;
+}
+
+.action-view {
+  color: var(--text-secondary) !important;
+}
+
+.action-view:hover {
+  color: var(--primary) !important;
+}
+
+/* 详情抽屉 */
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.detail-method {
+  font-weight: 600;
+  margin: 0;
+}
+
+.detail-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.detail-status-tag {
+  margin-left: auto;
+}
+
+.detail-url {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  word-break: break-all;
+  background: var(--bg-page);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 18px;
+}
+
+.detail-section {
+  margin-bottom: 18px;
+}
+
+.detail-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.code-block {
+  margin: 0;
+  padding: 12px 14px;
+  background: #f6f8fa;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #1f2933;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 280px;
+  overflow: auto;
 }
 
 /* 编辑表单 */

@@ -108,7 +108,10 @@ const columns = [
 
 function formatTime(t?: string) {
     if (!t) return '-';
-    return t.replace('T', ' ').split('.')[0];
+    const d = new Date(t);
+    if (Number.isNaN(d.getTime())) return t;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 async function fetchList() {

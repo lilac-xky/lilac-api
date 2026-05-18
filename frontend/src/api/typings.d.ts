@@ -41,6 +41,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -66,6 +68,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -91,6 +95,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -112,6 +118,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -133,6 +141,19 @@ declare namespace API {
     url?: string;
     /** 请求类型 */
     method?: string;
+    /** 请求参数 */
+    requestParams?: string;
+    /** 请求头 */
+    requestHeader?: string;
+    /** 响应头 */
+    responseHeader?: string;
+  };
+
+  type InvokeInterfaceRequest = {
+    /** 主键 */
+    id?: number;
+    /** 请求参数 */
+    requestParams?: string;
   };
 
   type listInterfaceInfoByPageParams = {
@@ -152,6 +173,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -181,6 +204,8 @@ declare namespace API {
     description?: string;
     /** 接口地址 */
     url?: string;
+    /** 请求参数 */
+    requestParams?: string;
     /** 请求头 */
     requestHeader?: string;
     /** 响应头 */
@@ -301,6 +326,12 @@ declare namespace API {
     code?: number;
     msg?: string;
     data?: number;
+  };
+
+  type ResultObject = {
+    code?: number;
+    msg?: string;
+    data?: string;
   };
 
   type ResultPageInterfaceInfo = {

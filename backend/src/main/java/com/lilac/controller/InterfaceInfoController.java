@@ -1,6 +1,7 @@
 package com.lilac.controller;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +12,8 @@ import com.lilac.constant.CommonConstant;
 import com.lilac.domain.dto.interfaceInfo.InterfaceInfoAddRequest;
 import com.lilac.domain.dto.interfaceInfo.InterfaceInfoQueryRequest;
 import com.lilac.domain.dto.interfaceInfo.InterfaceInfoUpdateRequest;
+import com.lilac.domain.dto.interfaceInfo.InvokeInterfaceRequest;
+import com.lilac.domain.entity.ApiKey;
 import com.lilac.domain.entity.InterfaceInfo;
 import com.lilac.domain.entity.User;
 import com.lilac.domain.result.Result;
@@ -19,13 +22,13 @@ import com.lilac.enums.HttpsCodeEnum;
 import com.lilac.enums.InterfaceInfoStatusEnum;
 import com.lilac.exception.BusinessException;
 import com.lilac.manager.auth.anotation.SaAdminAuth;
+import com.lilac.service.impl.ApiKeyService;
 import com.lilac.service.impl.InterfaceInfoService;
 import com.lilac.service.impl.UserService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.UnsupportedEncodingException;
 import java.util.List;
 
 /**
@@ -42,6 +45,8 @@ public class InterfaceInfoController {
     private UserService userService;
     @Resource
     private LilacApiClient lilacApiClient;
+    @Resource
+    private ApiKeyService apiKeyService;
 
     /**
      * 创建
@@ -250,7 +255,7 @@ public class InterfaceInfoController {
      */
     @PostMapping("/online")
     @SaAdminAuth
-    public Result<Boolean> onlineInterfaceInfo(@RequestBody IdRequest idRequest) throws UnsupportedEncodingException {
+    public Result<Boolean> onlineInterfaceInfo(@RequestBody IdRequest idRequest) {
         if (idRequest == null || idRequest.getId() < 0) {
             throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
         }
@@ -301,6 +306,41 @@ public class InterfaceInfoController {
         interfaceInfo.setStatus(InterfaceInfoStatusEnum.OFFLINE.getValue());
         boolean isSuccessful = interfaceInfoService.updateById(interfaceInfo);
         return Result.success(isSuccessful);
+    }
+
+    /**
+     * 测试调用接口
+     *
+     * @param invokeInterfaceRequest 测试调用参数
+     * @return 测试结果
+     */
+    @PostMapping("/invoke")
+    public Result<Object> invokeInterface(@RequestBody InvokeInterfaceRequest invokeInterfaceRequest) {
+        if (invokeInterfaceRequest == null || invokeInterfaceRequest.getId() < 0) {
+            throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+        }
+        // 判断接口是否存在
+        long id = invokeInterfaceRequest.getId();
+        InterfaceInfo interfaceInfo = interfaceInfoService.getById(id);
+        if (interfaceInfo == null) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        if (interfaceInfo.getStatus() != InterfaceInfoStatusEnum.ONLINE.getValue()) {
+            throw new BusinessException(HttpsCodeEnum.SYSTEM_ERROR, "接口未上线");
+        }
+        // 得到当前用户
+        User loginUser = userService.getLoginUser();
+        QueryWrapper<ApiKey> apiKeyQueryWrapper = new QueryWrapper<>();
+        apiKeyQueryWrapper.eq("userId", loginUser.getId());
+        ApiKey apiKey = apiKeyService.getOne(apiKeyQueryWrapper);
+//        String accessKey = apiKey.getAccessKey();
+//        String secretKey = apiKey.getSecreKey();
+//        LilacApiClient client = new LilacApiClient(accessKey, secretKey, "http://localhost:9091/api", 5000, 5000);
+        // 先写死请求
+        String userRequestParams = invokeInterfaceRequest.getRequestParams();
+        com.lilac.model.User user = JSONUtil.toBean(userRequestParams, com.lilac.model.User.class);
+        String result = lilacApiClient.getUserNameByPost(user);
+        return Result.success(result);
     }
 
 }

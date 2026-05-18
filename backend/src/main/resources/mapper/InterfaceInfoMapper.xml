@@ -9,6 +9,7 @@
             <result property="name" column="name" />
             <result property="description" column="description" />
             <result property="url" column="url" />
+            <result property="requestParams" column="requestParams" />
             <result property="requestHeader" column="requestHeader" />
             <result property="responseHeader" column="responseHeader" />
             <result property="status" column="status" />
@@ -20,8 +21,8 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,name,description,url,requestHeader,responseHeader,
-        status,method,userId,createTime,updateTime,
+        id,name,description,url,requestParams,requestHeader,
+        responseHeader,status,method,userId,createTime,updateTime,
         isDeleted
     </sql>
 </mapper>
