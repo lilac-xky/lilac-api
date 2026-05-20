@@ -33,4 +33,4 @@ lilac:
   client:
     access-key: lilac
     secret-key: lilac
-    endpoint: http://localhost:9091/api
+    endpoint: http://localhost:9092/api

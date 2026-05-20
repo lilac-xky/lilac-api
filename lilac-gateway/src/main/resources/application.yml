@@ -1,0 +1,18 @@
+server:
+  port: 9092
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: api_router
+          uri: http://localhost:9091
+          predicates:
+            - Path=/api/**
+
+logging:
+  level:
+    org:
+      springframework:
+        cloud:
+          gateway: trace
