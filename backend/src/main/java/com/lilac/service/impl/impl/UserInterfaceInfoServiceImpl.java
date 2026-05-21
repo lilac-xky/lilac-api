@@ -56,4 +56,23 @@ public class UserInterfaceInfoServiceImpl extends ServiceImpl<UserInterfaceInfoM
                 .setSql("left_num = left_num -1, total_num = total_num + 1");
         return update(updateWrapper);
     }
+
+    /**
+     * 是否还有调用次数
+     *
+     * @param userId 用户id
+     * @param interfaceInfoId 接口id
+     * @return 是否还有调用次数
+     */
+    @Override
+    public boolean hasInvokeNum(long userId, long interfaceInfoId) {
+        if (userId <= 0 || interfaceInfoId <= 0) {
+            throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
+        }
+        LambdaUpdateWrapper<UserInterfaceInfo> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(UserInterfaceInfo::getUserId, userId)
+                .eq(UserInterfaceInfo::getInterfaceInfoId, interfaceInfoId)
+                .gt(UserInterfaceInfo::getLeftNum, 0);
+        return update(updateWrapper);
+    }
 }

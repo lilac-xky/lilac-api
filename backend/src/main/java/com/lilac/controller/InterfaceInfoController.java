@@ -268,7 +268,7 @@ public class InterfaceInfoController {
         // 判断接口是否能使用
         // TODO 根据测试地址来调用
         // 这里我先用固定的方法进行测试，后面来改
-        com.lilac.model.User user = new com.lilac.model.User();
+        com.lilac.domain.User user = new com.lilac.domain.User();
         user.setUsername("MARS");
         String name = lilacApiClient.getUserNameByPost(user);
         if (StrUtil.isBlank(name)) {
@@ -338,7 +338,7 @@ public class InterfaceInfoController {
 //        LilacApiClient client = new LilacApiClient(accessKey, secretKey, "http://localhost:9091/api", 5000, 5000);
         // 先写死请求
         String userRequestParams = invokeInterfaceRequest.getRequestParams();
-        com.lilac.model.User user = JSONUtil.toBean(userRequestParams, com.lilac.model.User.class);
+        com.lilac.domain.User user = JSONUtil.toBean(userRequestParams, com.lilac.domain.User.class);
         String result = lilacApiClient.getUserNameByPost(user);
         return Result.success(result);
     }

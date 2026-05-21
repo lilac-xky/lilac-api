@@ -2,8 +2,14 @@ package com.lilac.filter;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import com.lilac.domain.entity.ApiKey;
+import com.lilac.domain.entity.InterfaceInfo;
+import com.lilac.service.InnerInterfaceInfoService;
+import com.lilac.service.InnerUserInterfaceInfoService;
+import com.lilac.service.InnerUserService;
 import com.lilac.utils.SignUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.reactivestreams.Publisher;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -28,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 全局过滤器
@@ -38,6 +45,15 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
 
     private static final List<String> IP_WHITE_LIST = Arrays.asList("127.0.0.1", "127.0.0.2");
     private static final Long FIVE_MINUTES = 5 * 60 * 1000L;
+    private static final String INTERFACE_HOST = "http://localhost:9091";
+
+    @DubboReference
+    private InnerUserService innerUserService;
+    @DubboReference
+    private InnerInterfaceInfoService innerInterfaceInfoService;
+    @DubboReference
+    private InnerUserInterfaceInfoService innerUserInterfaceInfoService;
+
 
     /**
      * 全局过滤
@@ -49,6 +65,8 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
+        String path = INTERFACE_HOST + request.getPath().value();
+        String method = Objects.requireNonNull(request.getMethod()).toString();
         // 请求日志
         log.info("请求id: {}", request.getId());
         log.info("请求路径: {}", request.getPath());
@@ -58,10 +76,9 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         log.info("请求地址: {}", request.getRemoteAddress());
         // 访问控制 - 黑白名单
         String remoteAddress = request.getRemoteAddress().getHostString();
+        ServerHttpResponse response = exchange.getResponse();
         if (!IP_WHITE_LIST.contains(remoteAddress)) {
-            ServerHttpResponse response = exchange.getResponse();
-            response.setStatusCode(HttpStatus.FORBIDDEN);
-            return response.setComplete();
+            return handleNoAuth(response);
         }
         // 用户鉴权
         HttpHeaders headers = request.getHeaders();
@@ -81,8 +98,17 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         if (hasBlank) {
             return handleInvokeError(exchange.getResponse());
         }
-        // TODO 使用accessKey去数据库查询secretKey
-        String secretKey = "lilac";
+        // 用accessKey去数据库查询secretKey
+        ApiKey invokeUser = null;
+        try {
+            invokeUser = innerUserService.getInvokeUser(accessKey);
+        } catch (Exception e) {
+            log.error("getInvokeUser error", e);
+        }
+        if (invokeUser == null) {
+            return handleInvokeError(response);
+        }
+        String secretKey = invokeUser.getSecreKey();
         String severSign = SignUtil.getSign(body, secretKey);
         if (!StrUtil.equals(sign, severSign)) {
             return handleInvokeError(exchange.getResponse());
@@ -96,11 +122,22 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         if (System.currentTimeMillis() - Long.parseLong(timestamp) > FIVE_MINUTES) {
             return handleInvokeError(exchange.getResponse());
         }
-        // 请求的模拟接口是否存在？
+        // 请求的模拟接口是否存在
+        InterfaceInfo invokeInterfaceInfo = null;
+        try {
+            invokeInterfaceInfo = innerInterfaceInfoService.getInvokeInterfaceInfo(path, method);
+        } catch (Exception e) {
+            log.error("getInvokeInterfaceInfo error", e);
+        }
+        if (invokeInterfaceInfo == null) {
+            return handleInvokeError(response);
+        }
+        //  是否有调用次数
+        if (!innerUserInterfaceInfoService.hasInvokeNum(invokeUser.getId(), invokeInterfaceInfo.getId())) {
+            return handleInvokeError(response);
+        }
         // 请求转发，调用模拟接口
-        ServerHttpResponse response = exchange.getResponse();
-        Mono<Void> filter = chain.filter(exchange);
-        return handleResponse(exchange, chain);
+        return handleResponse(exchange, chain, invokeUser.getId(), invokeInterfaceInfo.getId());
     }
 
     @Override
@@ -108,7 +145,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         return -1;
     }
 
-    private Mono<Void> handleResponse(ServerWebExchange exchange, GatewayFilterChain chain) {
+    private Mono<Void> handleResponse(ServerWebExchange exchange, GatewayFilterChain chain, long userId, long interfaceInfoId) {
         try {
             // 从交换机拿到原始response
             ServerHttpResponse originalResponse = exchange.getResponse();
@@ -129,7 +166,12 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
                             Flux<? extends DataBuffer> fluxBody = Flux.from(body);
                             // 往返回值里面写数据
                             return super.writeWith(fluxBody.map(dataBuffer -> {
-                                // TODO 7. 调用成功，接口调用次数+1
+                                // 调用成功，接口调用次数+1
+                                try {
+                                    innerUserInterfaceInfoService.invokeInterfaceCount(userId, interfaceInfoId);
+                                } catch (Exception e) {
+                                    log.error("invokeInterfaceCount error", e);
+                                }
                                 // data从这个content中读取
                                 byte[] content = new byte[dataBuffer.readableByteCount()];
                                 dataBuffer.read(content);
@@ -144,7 +186,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
                                 return bufferFactory.wrap(content);
                             }));
                         } else {
-                            // 8.调用失败返回错误状态码
+                            // 调用失败返回错误状态码
                             log.error("<--- {} 响应code异常", getStatusCode());
                         }
                         return super.writeWith(body);

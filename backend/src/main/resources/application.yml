@@ -33,4 +33,8 @@ lilac:
   client:
     access-key: lilac
     secret-key: lilac
-    endpoint: http://localhost:9092/api
+    endpoint: http://localhost:9092
+
+dubbo:
+  registry:
+    address: nacos://localhost:8848

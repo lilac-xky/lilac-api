@@ -24,4 +24,6 @@ public interface UserInterfaceInfoService extends IService<UserInterfaceInfo> {
      * @return 调用结果
      */
     boolean invokeInterfaceCount(long userId, long interfaceInfoId);
+
+    boolean hasInvokeNum(long userId, long interfaceInfoId);
 }

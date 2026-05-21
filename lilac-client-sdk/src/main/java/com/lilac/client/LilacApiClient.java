@@ -5,7 +5,7 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
-import com.lilac.model.User;
+import com.lilac.domain.User;
 import com.lilac.utils.SignUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -36,8 +36,9 @@ public class LilacApiClient {
      * @return 响应结果
      */
     public String getNameByGet(String name) {
-        String url = endpoint + "/name/" + name;
-        return HttpUtil.get(url);
+        HashMap<String, Object> paramMap = new HashMap<>();
+        paramMap.put("name", name);
+        return HttpUtil.get(endpoint + "/api/name/", paramMap);
     }
 
     /**
@@ -50,7 +51,7 @@ public class LilacApiClient {
         // 可以单独传入http参数，这样参数会自动做URL编码，拼接在URL中
         HashMap<String, Object> paramMap = new HashMap<>();
         paramMap.put("name", name);
-        return HttpUtil.post(endpoint, paramMap);
+        return HttpUtil.post(endpoint + "/api/", paramMap);
     }
 
     /**
@@ -61,7 +62,7 @@ public class LilacApiClient {
      */
     public String getUserNameByPost(User user) {
         String json = JSONUtil.toJsonStr(user);
-        String url = endpoint + "/name/user";
+        String url = endpoint + "/api/name/user";
         try (HttpResponse response = HttpRequest.post(url)
                 .addHeaders(getHeaders(json))
                 .body(json)

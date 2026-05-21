@@ -1,4 +1,4 @@
-package com.lilac.model;
+package com.lilac.domain;
 
 import lombok.Data;
 
