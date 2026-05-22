@@ -1,7 +1,11 @@
 package com.lilac.service.impl;
 
-import com.lilac.domain.entity.UserInterfaceInfo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.lilac.domain.entity.UserInterfaceInfo;
+import com.lilac.domain.vo.UserInterfaceInfoVO;
+
+import java.util.List;
 
 /**
  * 用户接口关系服务
@@ -26,4 +30,23 @@ public interface UserInterfaceInfoService extends IService<UserInterfaceInfo> {
     boolean invokeInterfaceCount(long userId, long interfaceInfoId);
 
     boolean hasInvokeNum(long userId, long interfaceInfoId);
+
+    /**
+     * 联表分页查询（管理端）
+     */
+    Page<UserInterfaceInfoVO> listVOPage(long current, long size,
+                                        UserInterfaceInfoVO query,
+                                        String userKeyword, String interfaceKeyword);
+
+    /**
+     * 当前用户的全部配额（联表）
+     */
+    List<UserInterfaceInfoVO> listMyVO(long userId);
+
+    /**
+     * 为用户初始化所有"已上线"接口的免费额度（幂等）
+     *
+     * @return 新插入的行数
+     */
+    int initFreeQuotaForUser(long userId);
 }

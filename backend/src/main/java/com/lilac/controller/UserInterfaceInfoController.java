@@ -10,6 +10,7 @@ import com.lilac.domain.dto.userInterfaceInfo.UserInterfaceInfoUpdateRequest;
 import com.lilac.domain.entity.User;
 import com.lilac.domain.entity.UserInterfaceInfo;
 import com.lilac.domain.result.Result;
+import com.lilac.domain.vo.UserInterfaceInfoVO;
 import com.lilac.enums.HttpsCodeEnum;
 import com.lilac.exception.BusinessException;
 import com.lilac.manager.auth.anotation.SaAdminAuth;
@@ -50,9 +51,11 @@ public class UserInterfaceInfoController {
 		BeanUtils.copyProperties(userInterfaceInfoAddRequest, userInterfaceInfo);
 		// 校验
 		userInterfaceInfoService.validUserInterfaceInfo(userInterfaceInfo, true);
-		// 设置当前用户id
-		User loginUser = userService.getLoginUser();
-		userInterfaceInfo.setUserId(loginUser.getId());
+		// 管理员可以为任意用户分配；未指定 userId 时使用当前登录用户
+		if (userInterfaceInfo.getUserId() == null || userInterfaceInfo.getUserId() <= 0) {
+			User loginUser = userService.getLoginUser();
+			userInterfaceInfo.setUserId(loginUser.getId());
+		}
 		boolean result = userInterfaceInfoService.save(userInterfaceInfo);
 		if (!result) {
 			throw new BusinessException(HttpsCodeEnum.OPERATION_ERROR);
@@ -104,7 +107,6 @@ public class UserInterfaceInfoController {
 		// 参数校验
 		userInterfaceInfoService.validUserInterfaceInfo(userInterfaceInfo, false);
 		User user = userService.getLoginUser();
-		System.out.println(user);
 		long id = userInterfaceInfoUpdateRequest.getId();
 		// 判断是否存在
 		UserInterfaceInfo oldUserInterfaceInfo = userInterfaceInfoService.getById(id);
@@ -112,7 +114,6 @@ public class UserInterfaceInfoController {
 			throw new BusinessException(HttpsCodeEnum.NOT_FOUND_ERROR);
 		}
 		// 仅本人或管理员可修改
-		userService.isAdmin();
 		if (!oldUserInterfaceInfo.getUserId().equals(user.getId()) && !userService.isAdmin()) {
 			throw new BusinessException(HttpsCodeEnum.UNAUTHORIZED);
 		}
@@ -179,9 +180,49 @@ public class UserInterfaceInfoController {
 		}
 		QueryWrapper<UserInterfaceInfo> queryWrapper = new QueryWrapper<>(userInterfaceInfoQuery);
 		queryWrapper.orderBy(StringUtils.isNotBlank(sortField),
-				sortOrder.equals(CommonConstant.SORT_ORDER_ASC), sortField);
+				CommonConstant.SORT_ORDER_ASC.equals(sortOrder), sortField);
 		Page<UserInterfaceInfo> userInterfaceInfoPage = userInterfaceInfoService.page(new Page<>(current, size), queryWrapper);
 		return Result.success(userInterfaceInfoPage);
+	}
+
+
+	/**
+	 * 分页获取联表列表（联表 user + interface_info，管理端）
+	 *
+	 * @param req 查询参数
+	 * @return 联表后的分页结果
+	 */
+	@PostMapping("/list/page/vo")
+	@SaAdminAuth
+	public Result<Page<UserInterfaceInfoVO>> listUserInterfaceInfoVOByPage(@RequestBody UserInterfaceInfoQueryRequest req) {
+		if (req == null) {
+			throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+		}
+		long current = req.getCurrent();
+		long size = req.getPageSize();
+		if (size > 50) {
+			throw new BusinessException(HttpsCodeEnum.PARAMS_ERROR);
+		}
+		UserInterfaceInfoVO query = new UserInterfaceInfoVO();
+		query.setId(req.getId());
+		query.setUserId(req.getUserId());
+		query.setInterfaceInfoId(req.getInterfaceInfoId());
+		query.setStatus(req.getStatus());
+		Page<UserInterfaceInfoVO> page = userInterfaceInfoService.listVOPage(
+				current, size, query, req.getUserKeyword(), req.getInterfaceKeyword());
+		return Result.success(page);
+	}
+
+
+	/**
+	 * 当前登录用户的接口调用情况列表
+	 *
+	 * @return 当前用户的全部配额记录（联表后的视图对象）
+	 */
+	@GetMapping("/my/list")
+	public Result<List<UserInterfaceInfoVO>> listMyUserInterfaceInfo() {
+		User loginUser = userService.getLoginUser();
+		return Result.success(userInterfaceInfoService.listMyVO(loginUser.getId()));
 	}
 
 }

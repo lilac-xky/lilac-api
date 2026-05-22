@@ -457,4 +457,136 @@ declare namespace API {
     /** 创建时间 */
     createTime?: string;
   };
+
+  type UserInterfaceInfo = {
+    /** 主键 */
+    id?: number;
+    /** 调用用户Id */
+    userId?: number;
+    /** 接口Id */
+    interfaceInfoId?: number;
+    /** 总调用次数 */
+    totalNum?: number;
+    /** 剩余调用次数 */
+    leftNum?: number;
+    /** 0-正常，1-禁用 */
+    status?: number;
+    /** 创建时间 */
+    createTime?: string;
+    /** 更新时间 */
+    updateTime?: string;
+  };
+
+  type UserInterfaceInfoVO = {
+    /** 主键 */
+    id?: number;
+    /** 调用用户Id */
+    userId?: number;
+    /** 接口Id */
+    interfaceInfoId?: number;
+    /** 总调用次数 */
+    totalNum?: number;
+    /** 剩余调用次数 */
+    leftNum?: number;
+    /** 0-正常，1-禁用 */
+    status?: number;
+    /** 创建时间 */
+    createTime?: string;
+    /** 更新时间 */
+    updateTime?: string;
+    /** 用户账号 */
+    userAccount?: string;
+    /** 用户昵称 */
+    username?: string;
+    /** 接口名称 */
+    interfaceName?: string;
+    /** 接口地址 */
+    interfaceUrl?: string;
+    /** 请求方式 */
+    interfaceMethod?: string;
+    /** 接口状态（0-下线，1-上线） */
+    interfaceStatus?: number;
+  };
+
+  type UserInterfaceInfoAddRequest = {
+    /** 用户 Id（管理端可指定，普通新增时由后端写入登录用户） */
+    userId?: number;
+    /** 接口 Id */
+    interfaceInfoId?: number;
+    /** 总调用次数 */
+    totalNum?: number;
+    /** 剩余调用次数 */
+    leftNum?: number;
+  };
+
+  type UserInterfaceInfoUpdateRequest = {
+    /** 主键 */
+    id?: number;
+    /** 接口 Id */
+    interfaceInfoId?: number;
+    /** 总调用次数 */
+    totalNum?: number;
+    /** 剩余调用次数 */
+    leftNum?: number;
+    /** 0-正常，1-禁用 */
+    status?: number;
+  };
+
+  type UserInterfaceInfoQueryRequest = {
+    /** 当前页 */
+    current?: number;
+    /** 页面大小 */
+    pageSize?: number;
+    /** 排序顺序（默认：升序） */
+    sortOrder?: string;
+    /** 排序字段 */
+    sortField?: string;
+    /** 主键 */
+    id?: number;
+    /** 调用用户Id */
+    userId?: number;
+    /** 接口Id */
+    interfaceInfoId?: number;
+    /** 总调用次数 */
+    totalNum?: number;
+    /** 剩余调用次数 */
+    leftNum?: number;
+    /** 0-正常，1-禁用 */
+    status?: number;
+    /** 用户关键字（模糊匹配 userAccount / username） */
+    userKeyword?: string;
+    /** 接口关键字（模糊匹配 name / url） */
+    interfaceKeyword?: string;
+  };
+
+  type PageUserInterfaceInfoVO = {
+    records?: UserInterfaceInfoVO[];
+    total?: number;
+    size?: number;
+    current?: number;
+    orders?: OrderItem[];
+    optimizeCountSql?: boolean;
+    searchCount?: boolean;
+    optimizeJoinOfCountSql?: boolean;
+    maxLimit?: number;
+    countId?: string;
+  };
+
+  type ResultUserInterfaceInfo = {
+    code?: number;
+    msg?: string;
+    data?: UserInterfaceInfo;
+  };
+
+  type ResultPageUserInterfaceInfoVO = {
+    code?: number;
+    msg?: string;
+    data?: PageUserInterfaceInfoVO;
+  };
+
+  type ResultListUserInterfaceInfoVO = {
+    code?: number;
+    msg?: string;
+    data?: UserInterfaceInfoVO[];
+  };
 }

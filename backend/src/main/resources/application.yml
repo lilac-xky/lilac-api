@@ -31,8 +31,8 @@ sa-token:
 
 lilac:
   client:
-    access-key: lilac
-    secret-key: lilac
+    access-key: AK2r7RXcDpgWfE-EYrIU-xXpKh
+    secret-key: WlSDxHFqueVYjjQrAHUdpQ7eGGpHCHSQlLk9aTP6NtTmxN92
     endpoint: http://localhost:9092
 
 dubbo:

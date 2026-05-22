@@ -3,7 +3,9 @@ package com.lilac.service.impl.impl.inner;
 import com.lilac.service.InnerUserInterfaceInfoService;
 import com.lilac.service.impl.impl.UserInterfaceInfoServiceImpl;
 import jakarta.annotation.Resource;
+import org.apache.dubbo.config.annotation.DubboService;
 
+@DubboService
 public class InnerUserInterfaceInfoServiceImpl implements InnerUserInterfaceInfoService {
 
     @Resource
@@ -30,6 +32,6 @@ public class InnerUserInterfaceInfoServiceImpl implements InnerUserInterfaceInfo
      */
     @Override
     public boolean invokeInterfaceCount(long userId, long interfaceInfoId) {
-        return userInterfaceInfoService.invokeInterfaceCount(interfaceInfoId, userId);
+        return userInterfaceInfoService.invokeInterfaceCount(userId, interfaceInfoId);
     }
 }

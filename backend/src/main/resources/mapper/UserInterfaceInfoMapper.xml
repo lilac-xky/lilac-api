@@ -20,4 +20,83 @@
         id,userId,interfaceInfoId,totalNum,leftNum,status,
         createTime,updateTime,isDeleted
     </sql>
+
+    <resultMap id="VOResultMap" type="com.lilac.domain.vo.UserInterfaceInfoVO">
+        <id property="id" column="id" />
+        <result property="userId" column="userId" />
+        <result property="interfaceInfoId" column="interfaceInfoId" />
+        <result property="totalNum" column="totalNum" />
+        <result property="leftNum" column="leftNum" />
+        <result property="status" column="status" />
+        <result property="createTime" column="createTime" />
+        <result property="updateTime" column="updateTime" />
+        <result property="userAccount" column="userAccount" />
+        <result property="username" column="username" />
+        <result property="interfaceName" column="interfaceName" />
+        <result property="interfaceUrl" column="interfaceUrl" />
+        <result property="interfaceMethod" column="interfaceMethod" />
+        <result property="interfaceStatus" column="interfaceStatus" />
+    </resultMap>
+
+    <select id="selectVOPage" resultMap="VOResultMap">
+        SELECT
+            uii.id              AS id,
+            uii.userId          AS userId,
+            uii.interfaceInfoId AS interfaceInfoId,
+            uii.totalNum        AS totalNum,
+            uii.leftNum         AS leftNum,
+            uii.status          AS status,
+            uii.createTime      AS createTime,
+            uii.updateTime      AS updateTime,
+            u.userAccount       AS userAccount,
+            u.username          AS username,
+            i.name              AS interfaceName,
+            i.url               AS interfaceUrl,
+            i.method            AS interfaceMethod,
+            i.status            AS interfaceStatus
+        FROM user_interface_info uii
+        LEFT JOIN user u           ON u.id = uii.userId          AND u.isDeleted = 0
+        LEFT JOIN interface_info i ON i.id = uii.interfaceInfoId AND i.isDeleted = 0
+        <where>
+            uii.isDeleted = 0
+            <if test="query != null">
+                <if test="query.id != null">              AND uii.id = #{query.id}</if>
+                <if test="query.userId != null">          AND uii.userId = #{query.userId}</if>
+                <if test="query.interfaceInfoId != null"> AND uii.interfaceInfoId = #{query.interfaceInfoId}</if>
+                <if test="query.status != null">          AND uii.status = #{query.status}</if>
+            </if>
+            <if test="userKeyword != null and userKeyword != ''">
+                AND (u.userAccount LIKE CONCAT('%', #{userKeyword}, '%')
+                  OR u.username   LIKE CONCAT('%', #{userKeyword}, '%'))
+            </if>
+            <if test="interfaceKeyword != null and interfaceKeyword != ''">
+                AND (i.name LIKE CONCAT('%', #{interfaceKeyword}, '%')
+                  OR i.url  LIKE CONCAT('%', #{interfaceKeyword}, '%'))
+            </if>
+        </where>
+        ORDER BY uii.updateTime DESC
+    </select>
+
+    <select id="selectVOByUserId" resultMap="VOResultMap">
+        SELECT
+            uii.id              AS id,
+            uii.userId          AS userId,
+            uii.interfaceInfoId AS interfaceInfoId,
+            uii.totalNum        AS totalNum,
+            uii.leftNum         AS leftNum,
+            uii.status          AS status,
+            uii.createTime      AS createTime,
+            uii.updateTime      AS updateTime,
+            u.userAccount       AS userAccount,
+            u.username          AS username,
+            i.name              AS interfaceName,
+            i.url               AS interfaceUrl,
+            i.method            AS interfaceMethod,
+            i.status            AS interfaceStatus
+        FROM user_interface_info uii
+        LEFT JOIN user u           ON u.id = uii.userId          AND u.isDeleted = 0
+        LEFT JOIN interface_info i ON i.id = uii.interfaceInfoId AND i.isDeleted = 0
+        WHERE uii.isDeleted = 0 AND uii.userId = #{userId}
+        ORDER BY uii.updateTime DESC
+    </select>
 </mapper>

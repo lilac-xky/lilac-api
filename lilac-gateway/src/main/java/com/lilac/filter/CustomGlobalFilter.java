@@ -45,7 +45,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
 
     private static final List<String> IP_WHITE_LIST = Arrays.asList("127.0.0.1", "127.0.0.2");
     private static final Long FIVE_MINUTES = 5 * 60 * 1000L;
-    private static final String INTERFACE_HOST = "http://localhost:9091";
+    private static final String INTERFACE_HOST = "http://localhost:9092";
 
     @DubboReference
     private InnerUserService innerUserService;
@@ -133,7 +133,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
             return handleInvokeError(response);
         }
         //  是否有调用次数
-        if (!innerUserInterfaceInfoService.hasInvokeNum(invokeUser.getId(), invokeInterfaceInfo.getId())) {
+        if (!innerUserInterfaceInfoService.hasInvokeNum(invokeUser.getUserId(), invokeInterfaceInfo.getId())) {
             return handleInvokeError(response);
         }
         // 请求转发，调用模拟接口

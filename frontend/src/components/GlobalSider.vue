@@ -19,6 +19,8 @@ import {
     ApiOutlined,
     ShopOutlined,
     KeyOutlined,
+    SolutionOutlined,
+    BarChartOutlined,
 } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 
@@ -61,6 +63,7 @@ const adminMenu = [
         children: [
             { key: '/user/manage', icon: () => h(TeamOutlined), label: '用户管理' },
             { key: '/interface/manage', icon: () => h(ApiOutlined), label: '接口管理' },
+            { key: '/userInterfaceInfo/manage', icon: () => h(SolutionOutlined), label: '用户接口配额' },
             { key: '/market', icon: () => h(ShopOutlined), label: '接口市场' },
         ],
     },
@@ -69,6 +72,7 @@ const adminMenu = [
 const userMenu = [
     { key: '/market', icon: () => h(ShopOutlined), label: '接口市场' },
     { key: '/user/apikey', icon: () => h(KeyOutlined), label: '我的密钥' },
+    { key: '/user/interface-usage', icon: () => h(BarChartOutlined), label: '我的调用统计' },
 ];
 
 const fixedMenuItems = computed(() => userStore.loginType === 'user' ? userMenu : adminMenu);

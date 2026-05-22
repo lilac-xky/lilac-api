@@ -8,6 +8,8 @@ import InterfaceManagement from '../views/interface/InterfaceManagement.vue'
 import InterfaceMarket from '../views/market/InterfaceMarket.vue'
 import InterfaceDetail from '../views/market/InterfaceDetail.vue'
 import ApiKeyManage from '../views/user/ApiKeyManage.vue'
+import UserInterfaceInfoManagement from '../views/userInterfaceInfo/UserInterfaceInfoManagement.vue'
+import MyInterfaceUsage from '../views/user/MyInterfaceUsage.vue'
 import { useUserStore } from '@/stores/user'
 import { currentUser } from '@/api/adminController'
 
@@ -71,6 +73,18 @@ const routes: RouteRecordRaw[] = [
         path: 'user/apikey',
         name: 'apiKeyManage',
         component: ApiKeyManage,
+        meta: { allowRoles: ['user'] },
+      },
+      {
+        path: 'userInterfaceInfo/manage',
+        name: 'userInterfaceInfoManage',
+        component: UserInterfaceInfoManagement,
+        meta: { allowRoles: ['admin'] },
+      },
+      {
+        path: 'user/interface-usage',
+        name: 'myInterfaceUsage',
+        component: MyInterfaceUsage,
         meta: { allowRoles: ['user'] },
       },
     ],

@@ -41,4 +41,14 @@ public class UserInterfaceInfoQueryRequest extends PageRequest implements Serial
      * 0-正常 ，1-禁用
      */
     private Integer status;
+
+    /**
+     * 用户关键字（模糊匹配 userAccount / username）
+     */
+    private String userKeyword;
+
+    /**
+     * 接口关键字（模糊匹配 name / url）
+     */
+    private String interfaceKeyword;
 }

@@ -8,6 +8,10 @@ import com.lilac.enums.HttpsCodeEnum;
 import com.lilac.exception.BusinessException;
 import com.lilac.mapper.ApiKeyMapper;
 import com.lilac.service.impl.ApiKeyService;
+import com.lilac.service.impl.UserInterfaceInfoService;
+import jakarta.annotation.Resource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +28,11 @@ import static com.lilac.constant.ApiKeyConstant.*;
  */
 @Service
 public class ApiKeyServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKey> implements ApiKeyService {
+
+    private static final Logger log = LoggerFactory.getLogger(ApiKeyServiceImpl.class);
+
+    @Resource
+    private UserInterfaceInfoService userInterfaceInfoService;
 
     /**
      * 为指定用户生成一对新的 accessKey/secretKey
@@ -55,6 +64,12 @@ public class ApiKeyServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKey> impleme
         boolean saved = this.save(apiKey);
         if (!saved) {
             throw new BusinessException(HttpsCodeEnum.OPERATION_ERROR, "密钥保存失败");
+        }
+        // 为新用户初始化已上线接口的免费额度（幂等，失败不阻塞密钥发放）
+        try {
+            userInterfaceInfoService.initFreeQuotaForUser(userId);
+        } catch (Exception e) {
+            log.warn("initFreeQuotaForUser failed, userId={}", userId, e);
         }
         ApiKeyVO vo = new ApiKeyVO();
         BeanUtils.copyProperties(apiKey, vo);
